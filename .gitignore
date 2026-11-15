@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+.env.*
+! .env.example
+/storage/logs
+
+
+*.md
+!README.md
