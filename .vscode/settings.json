@@ -1,7 +1,13 @@
 {
     "[python]": {
         "editor.defaultFormatter": "ms-python.black-formatter",
-        "editor.formatOnSave": true
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        }
     },
-    "makefile.configureOnOpen": false
+
+    "pylint.args": [
+        "--ignore-paths=^src/data/alembic/.*$"
+    ]
 }
