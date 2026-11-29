@@ -36,5 +36,6 @@ help:
 	@echo "  install-prod: Install production dependencies"
 	@echo "  docker-up:    Build and start docker containers"
 	@echo "  docker-down:  Stop docker containers"
+	@echo "  dev:          run app"
 	@echo "  clean:        Clean up temporary files and caches"
 	@echo "  help:         Show this help message"
