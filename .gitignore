@@ -225,3 +225,5 @@ __marimo__/
 
 *.md
 !README.md
+alembic.ini
+src/data/alembic/
