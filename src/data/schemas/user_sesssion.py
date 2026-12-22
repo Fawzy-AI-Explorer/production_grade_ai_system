@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from data.schemas.user import User
 
 class UserSession(SQLAlchemyBase):
+
     """ORM representation of the ``user_sessions`` table.
 
     Attributes:
