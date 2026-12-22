@@ -187,3 +187,4 @@ class UserSessionRepository:
         result = await self._db_session.execute(delete(UserSession).where(or_(*conditions)))
         await self._db_session.flush()
         return result.rowcount
+
