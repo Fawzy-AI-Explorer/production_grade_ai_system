@@ -190,6 +190,7 @@ class Settings(BaseSettings):
     # Logging Settings
     # ==================================================
     DEBUG: Optional[bool] = Field(default=None)
+    DEBUG_DB: Optional[bool] = Field(default=False)
     LOG_LEVEL: Optional[LogLevel] = Field(default=None)
     LOG_RENDERER: Optional[LogRenderer] = Field(default=None)
     LOG_DIR: Optional[str] = Field(default="storage/logs")
