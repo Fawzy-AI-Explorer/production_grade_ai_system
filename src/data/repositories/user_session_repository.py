@@ -21,6 +21,8 @@ def family_cutoff() -> datetime | None:
         The cutoff, or ``None`` when ``SESSION_ABSOLUTE_LIFETIME_DAYS`` is 0 and
         the cap is disabled.
     """
+    #! now - SESSION_ABSOLUTE_LIFETIME_DAYS = oldest date where a family is still valid. Anything older than that is expired.
+    #! 26 - 5 = 21, 21 is the oldest date where a family is still valid. Anything older than that is expired.
     days = settings.SESSION_ABSOLUTE_LIFETIME_DAYS
     return datetime.now(UTC) - timedelta(days=days) if days else None
 
@@ -97,10 +99,10 @@ class UserSessionRepository:
         """
         conditions = [
             UserSession.id == session_id,
-            UserSession.revoked_at.is_(None),
-            UserSession.expires_at > datetime.now(UTC),
+            UserSession.revoked_at.is_(None), # not revoked
+            UserSession.expires_at > datetime.now(UTC), # not expired
         ]
-        cutoff = family_cutoff()
+        cutoff = family_cutoff() # 
         if cutoff:
             conditions.append(UserSession.family_created_at > cutoff)
 

@@ -46,7 +46,7 @@ class UserSession(SQLAlchemyBase):
         PGUUID(as_uuid=True),
         index=True,
         nullable=False,
-    ) # many sessions related to one login 
+    ) # many sessions related to one login
 
     user_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True),
