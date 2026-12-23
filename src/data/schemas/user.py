@@ -13,6 +13,7 @@ from data.schemas.base import SQLAlchemyBase
 if TYPE_CHECKING:
     # to avoid circular import
     from data.schemas.chat_session import ChatSession
+    from data.schemas.user_sesssion import UserSession
 
 
 class User(SQLAlchemyBase):
@@ -77,6 +78,12 @@ class User(SQLAlchemyBase):
     chat_sessions: Mapped[list["ChatSession"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
+    )
+
+    user_sessions: Mapped[list["UserSession"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
     created_at: Mapped[datetime] = mapped_column(

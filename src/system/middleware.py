@@ -26,13 +26,10 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         Returns:
             Response: The response produced downstream.
         """
-        logger.info("clearing_contextvars_1")
         clear_contextvars()
         try:
-            logger.info("call next")
             return await call_next(request) # can be call another middleware or the actual route handler
         finally:
-            logger.info("clearing_contextvars_1")
             clear_contextvars()
 
 
