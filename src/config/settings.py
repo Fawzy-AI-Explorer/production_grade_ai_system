@@ -9,7 +9,9 @@ import os
 from typing import Optional
 from enum import StrEnum
 from pathlib import Path
+
 from dotenv import load_dotenv
+from limits.util import parse_many
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field, field_validator, model_validator
 
@@ -188,6 +190,7 @@ class Settings(BaseSettings):
     # Logging Settings
     # ==================================================
     DEBUG: Optional[bool] = Field(default=None)
+    DEBUG_DB: Optional[bool] = Field(default=False)
     LOG_LEVEL: Optional[LogLevel] = Field(default=None)
     LOG_RENDERER: Optional[LogRenderer] = Field(default=None)
     LOG_DIR: Optional[str] = Field(default="storage/logs")
@@ -214,6 +217,20 @@ class Settings(BaseSettings):
     JWT_REFRESH_TOKEN_EXPIRE_DAYS: int = Field(...)
     SESSION_ABSOLUTE_LIFETIME_DAYS: int = Field(...)
 
+    # ==========================
+    # Rate Limiting Settings
+    # ==========================
+    RATE_LIMIT_DEFAULT: str = Field(default="100 per minute")
+    RATE_LIMIT_HEALTH: str = Field(default="300 per minute")
+    RATE_LIMIT_REGISTER: str = Field(default="5 per minute, 20 per hour")
+    RATE_LIMIT_LOGIN: str = Field(default="10 per minute, 50 per hour")
+    RATE_LIMIT_REFRESH: str = Field(default="60 per minute, 500 per hour")
+    RATE_LIMIT_CREATE_CHAT_SESSION: str = Field(default="30 per minute")
+    RATE_LIMIT_GET_CHAT_SESSIONS: str = Field(default="120 per minute")
+    RATE_LIMIT_GET_CHAT_SESSION: str = Field(default="120 per minute")
+    RATE_LIMIT_UPDATE_CHAT_SESSION: str = Field(default="30 per minute")
+    RATE_LIMIT_DELETE_CHAT_SESSION: str = Field(default="20 per minute")
+
     model_config = SettingsConfigDict(env_file=ENV_FILE, env_file_encoding="utf-8")
 
     @model_validator(mode="after")
@@ -232,6 +249,19 @@ class Settings(BaseSettings):
                 setattr(self, key, value)
 
         return self
+
+    @model_validator(mode="after")
+    def validate_rate_limits(self):
+        """Validate all rate limit strings at startup."""
+        for field in self.__class__.model_fields.keys():
+            if field.startswith("RATE_LIMIT_"):
+                value = getattr(self, field)
+                try:
+                    parse_many(value)
+                except Exception as exc:
+                    raise ValueError(f"Invalid rate limit string for {field}: {value!r}") from exc
+        return self
+
 
     @field_validator("APP_ENV", mode="before")
     @classmethod
