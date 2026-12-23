@@ -1,18 +1,40 @@
 """Authentication router handling user registration, login, and token refresh flows."""
 
-from uuid import UUID
+from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from config.settings import settings
 from data.db_manager import db_manager
 from data.models.auth import AuthResponse, LoginRequest, RefreshTokenRequest, Token
 from data.models.user import UserCreate, UserRead
-from data.repositories import UserRepository
+from data.repositories import UserRepository, UserSessionRepository
+from data.schemas import User, UserSession
 from system.logs import logger
 from utils.auth import create_token_pair, hash_password, verify_password, verify_token
 
 router = APIRouter()
+
+
+async def _start_session(db_session: AsyncSession, user_id: UUID) -> UserSession:
+    """Create a new session family for a fresh login.
+
+    Args:
+        db_session: Injected async database session.
+        user_id: Owner of the new session.
+
+    Returns:
+        The newly created live ``UserSession``.
+    """
+    now = datetime.now(UTC)
+    return await UserSessionRepository(db_session).create(
+        user_id=user_id,
+        family_id=uuid4(),
+        expires_at=now + timedelta(days=settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS),
+        family_created_at=now,
+    )
 
 
 @router.post("/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
